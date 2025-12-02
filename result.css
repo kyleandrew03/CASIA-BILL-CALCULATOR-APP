@@ -1,0 +1,80 @@
+:root{
+  --bg:#e8dddc;
+  --input-bg:#ffffff;
+  --input-border:#e6e6e6;
+  --accent:#213d63;
+  --placeholder:#9aa4ab;
+}
+
+html,body{
+  margin:0;
+  font-family:"Roboto Mono", monospace;
+  background:var(--bg);
+}
+
+.container{
+  position:relative;
+  width:100%;
+  max-width:560px;
+  margin:auto;
+  padding:40px 20px;
+  min-height:100vh;
+}
+
+.back-btn{
+  font-size:32px;
+  color:var(--accent);
+  text-decoration:none;
+  position:absolute;
+  left:20px;
+  top:20px;
+}
+
+.title{
+  font-size:48px;
+  font-weight:300;
+  color:var(--accent);
+  line-height:1.1;
+  margin-top:80px;
+}
+
+.form-box{
+  margin-top:40px;
+  display:flex;
+  flex-direction:column;
+  width:250px;
+}
+
+.blue-label{
+  color:#213d63;
+  margin-top:10px;
+  font-size:16px;
+}
+
+.form-box input{
+  padding:10px;
+  border-radius:6px;
+  border:1px solid var(--input-border);
+  margin-bottom:10px;
+  background:white;
+  font-size:14px;
+}
+
+.calc-btn{
+  margin-top:20px;
+  padding:12px;
+  background:var(--accent);
+  color:white;
+  border:none;
+  border-radius:12px;
+  width:150px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+.battery-icon{
+  position:absolute;
+  right:20px;
+  bottom:20px;
+  transform: rotate(-90deg);
+}
