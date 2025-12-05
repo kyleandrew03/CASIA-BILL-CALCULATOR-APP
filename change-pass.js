@@ -1,28 +1,23 @@
-document.getElementById("savePass").addEventListener("click", async function() {
-    const current = document.getElementById("currentPass").value;
-    const newPass = document.getElementById("newPass").value;
-    const confirm = document.getElementById("confirmPass").value;
+document.getElementById("savePass").addEventListener("click", async () => {
+  const current = document.getElementById("currentPass").value.trim();
+  const newPass = document.getElementById("newPass").value.trim();
+  const confirm = document.getElementById("confirmPass").value.trim();
 
-    const currentEmail = localStorage.getItem("loggedInUserEmail");
+  if (!current || !newPass || !confirm) return alert("All fields are required.");
+  if (newPass !== confirm) return alert("Passwords do not match.");
 
-    const { data: user } = await supabaseClient
-        .from("users")
-        .select("*")
-        .eq("email", currentEmail)
-        .single();
+  try {
+    const loggedUser = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!loggedUser) return alert("No user logged in!");
 
-    if (!user || current !== user.password) return alert("Current password is incorrect.");
-    if (newPass !== confirm) return alert("Passwords do not match.");
+    // Supabase Auth: update password
+    const { data, error } = await supabaseClient.auth.updateUser({ password: newPass });
+    if (error) throw error;
 
-    const { error } = await supabaseClient
-        .from("users")
-        .update({ password: newPass })
-        .eq("email", currentEmail);
+    alert("Password updated successfully!");
+    window.location.href = "profile.html";
 
-    if (error) {
-        alert("Error updating password: " + error.message);
-    } else {
-        alert("Password updated successfully!");
-        window.location.href = "profile.html";
-    }
+  } catch (err) {
+    alert("Error updating password: " + err.message);
+  }
 });

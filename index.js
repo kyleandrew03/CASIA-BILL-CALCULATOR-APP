@@ -1,46 +1,52 @@
-const loginForm = document.querySelector(".login");
+// js/login.js
+document.addEventListener("DOMContentLoaded", () => {
+  const loginForm = document.querySelector(".login");
+  if (!loginForm) return console.error("Login form not found!");
 
-loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  const loginUser = document.getElementById("loginUser").value.trim();
-  const loginPass = document.getElementById("loginPass").value.trim();
+    const loginUser = document.getElementById("loginUser").value.trim();
+    const loginPass = document.getElementById("loginPass").value.trim();
 
-  if (!loginUser || !loginPass) {
-    alert("Please fill in all fields!");
-    return;
-  }
-
-  try {
-    // Get user from Supabase
-    const { data: users, error } = await supabaseClient
-      .from("users")
-      .select("*")
-      .or(`email.eq.${loginUser},name.eq.${loginUser}`)
-      .eq("password", loginPass)
-      .limit(1);
-
-    if (error) throw error;
-
-    if (users.length === 0) {
-      alert("Incorrect username/email or password!");
+    if (!loginUser || !loginPass) {
+      alert("Please fill in all fields!");
       return;
     }
 
-    const user = users[0];
+    try {
+      // 1️⃣ Sign in with Supabase Auth
+      const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+        email: loginUser,
+        password: loginPass
+      });
 
-    // Save logged-in user to localStorage
-    localStorage.setItem("loggedInUser", JSON.stringify({
-      id: user.id,
-      name: user.name,
-      email: user.email
-    }));
+      if (authError) throw authError;
 
-    console.log("Login successful, redirecting...");
-    window.location.href = "home.html";
+      // 2️⃣ Fetch profile from users table
+      const { data: user, error: dbError } = await supabaseClient
+        .from("users")
+        .select("*")
+        .eq("id", authData.user.id)
+        .single();
+      if (dbError) throw dbError;
 
-  } catch (err) {
-    console.error(err);
-    alert("Login failed: " + err.message);
-  }
+      // 3️⃣ Save in localStorage
+      localStorage.setItem("loggedInUser", JSON.stringify({
+        id: user.id,
+        name: user.name,
+        email: authData.user.email,
+        phone: user.phone,
+        dob: user.dob,
+        location: user.location
+      }));
+
+      alert("Login successful!");
+      window.location.href = "home.html";
+
+    } catch (err) {
+      console.error(err);
+      alert("Login failed: " + err.message);
+    }
+  });
 });

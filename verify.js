@@ -1,12 +1,18 @@
-document.querySelector(".code-form").addEventListener("submit", function(e) {
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector(".code-form");
+
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const codeInput = document.getElementById("verCode").value;
-    const savedCode = localStorage.getItem("resetCode");
+    const input = document.getElementById("verCode").value.trim();
+    const saved = localStorage.getItem("resetCode");
 
-    if (codeInput === savedCode) {
-        window.location.href = "reset.html";
+    if (!input) return alert("Enter the code!");
+
+    if (input === saved) {
+      window.location.href = "reset.html";
     } else {
-        alert("Incorrect code!");
+      alert("Incorrect code!");
     }
+  });
 });

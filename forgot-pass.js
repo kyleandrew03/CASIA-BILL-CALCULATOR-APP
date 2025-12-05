@@ -1,27 +1,21 @@
-document.querySelector(".forgot-form").addEventListener("submit", async function(e) {
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector(".forgot-form");
+
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    const email = document.getElementById("fpEmail").value;
+    const email = document.getElementById("fpEmail").value.trim();
+    if (!email) return alert("Enter your email!");
 
-    // Check if user exists in Supabase
-    const { data: user, error } = await supabaseClient
-        .from("users")
-        .select("*")
-        .eq("email", email)
-        .single();
-
-    if (error || !user) {
-        alert("Email not found!");
-        return;
-    }
-
-    // generate 6-digit code
-    const code = Math.floor(100000 + Math.random() * 900000);
-
+    // Save email for reset step
     localStorage.setItem("resetEmail", email);
+
+    // Generate code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
     localStorage.setItem("resetCode", code);
 
-    alert("Your verification code is: " + code);
+    alert("Your reset code is: " + code); // since no email
 
     window.location.href = "verify.html";
+  });
 });

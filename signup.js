@@ -1,5 +1,4 @@
-// signup.js
-
+// js/signup.js
 const signupForm = document.querySelector(".signup-form");
 
 signupForm.addEventListener("submit", async function (e) {
@@ -24,20 +23,36 @@ signupForm.addEventListener("submit", async function (e) {
   }
 
   try {
-    const { data, error } = await supabaseClient
-      .from("users")
-      .insert([{ name, email, password, phone, dob, location }]);
+    // 1️⃣ Sign up with Supabase Auth
+    const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+      email,
+      password
+    });
+    if (authError) throw authError;
 
-    if (error) {
-      console.error(error);
-      alert("Signup failed: " + error.message);
-      return;
-    }
+    // 2️⃣ Insert into users table
+    const { data: user, error: dbError } = await supabaseClient
+      .from("users")
+      .insert([{ id: authData.user.id, name, phone, dob, location }])
+      .select()
+      .single();
+    if (dbError) throw dbError;
+
+    // 3️⃣ Save full profile in localStorage
+    localStorage.setItem("loggedInUser", JSON.stringify({
+      id: user.id,
+      name: user.name,
+      email: email,
+      phone: user.phone,
+      dob: user.dob,
+      location: user.location
+    }));
 
     alert("Signup successful!");
-    window.location.href = "index.html";
+    window.location.href = "home.html";
+
   } catch (err) {
     console.error(err);
-    alert("Unexpected error: " + err.message);
+    alert("Signup failed: " + err.message);
   }
 });

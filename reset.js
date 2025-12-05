@@ -1,31 +1,31 @@
-document.querySelector(".reset-form").addEventListener("submit", async function(e) {
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector(".reset-form");
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const newPass = document.getElementById("newPass").value;
-    const confirmPass = document.getElementById("confirmPass").value;
-
-    if (newPass !== confirmPass) {
-        alert("Passwords do not match!");
-        return;
-    }
-
+    const newPass = document.getElementById("newPass").value.trim();
+    const confirmPass = document.getElementById("confirmPass").value.trim();
     const email = localStorage.getItem("resetEmail");
 
-    // Update password in Supabase
-    const { data, error } = await supabaseClient
-        .from("users")
-        .update({ password: newPass })
-        .eq("email", email);
+    if (!newPass || !confirmPass) return alert("All fields required!");
+    if (newPass !== confirmPass) return alert("Passwords do not match!");
 
-    if (error) {
-        alert("Error updating password!");
-        return;
+    try {
+      const { error } = await supabaseClient.rpc("reset_password_direct", {
+        user_email: email,
+        new_password: newPass
+      });
+
+      if (error) throw error;
+
+      alert("Password reset successful!");
+      localStorage.clear();
+      window.location.href = "index.html";
+
+    } catch (err) {
+      console.error(err);
+      alert("Reset failed: " + err.message);
     }
-
-    // Clear temporary data
-    localStorage.removeItem("resetEmail");
-    localStorage.removeItem("resetCode");
-
-    alert("Password changed successfully!");
-    window.location.href = "index.html";
+  });
 });

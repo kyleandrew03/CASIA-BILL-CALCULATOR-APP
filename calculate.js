@@ -1,18 +1,35 @@
-document.getElementById("calculateBtn").addEventListener("click", async () => {
-    const units = parseFloat(document.getElementById("units").value);
-    if (isNaN(units) || units <= 0) return alert("Enter a valid number of units.");
+document.querySelector(".calc-btn").addEventListener("click", async () => {
+  const kwh = parseFloat(document.getElementById("kwh").value);
+  const rate = parseFloat(document.getElementById("rate").value);
+  if (isNaN(kwh) || isNaN(rate)) return alert("Please enter valid numbers!");
 
-    // example calculation
-    const rate = 7.50;
-    const total = units * rate;
+  const total = kwh * rate;
+  alert(`Your bill is ₱${total.toFixed(2)}`);
 
-    document.getElementById("totalBill").textContent = `₱${total.toFixed(2)}`;
-    
-    // save calculation to database
-    const email = localStorage.getItem("loggedInUserEmail");
-    const { error } = await supabaseClient
-        .from("bills")
-        .insert([{ email, units, total, date: new Date().toISOString() }]);
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+  if (!loggedInUser) return alert("User not logged in!");
 
-    if (error) alert("Error saving bill: " + error.message);
+  const month = new Date().toLocaleString("default", { month: "long" });
+
+  // Save bill in Supabase
+  const { error } = await supabaseClient
+    .from("bills")
+    .insert([{
+      user_id: loggedInUser.id,
+      month,
+      kwh,
+      rate,
+      total,
+      date: new Date().toISOString()
+    }]);
+
+  if (error) return alert("Error saving bill: " + error.message);
+
+  // Save temporary data for result page
+  localStorage.setItem("bill_month", month);
+  localStorage.setItem("bill_kwh", kwh);
+  localStorage.setItem("bill_rate", rate);
+  localStorage.setItem("bill_total", total);
+
+  window.location.href = "result.html";
 });
